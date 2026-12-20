@@ -134,6 +134,23 @@ pkgs.testers.runNixOSTest {
         machine.succeed("systemctl start tmodloader-gamma-prepare.service")
         machine.fail("test -e /var/lib/tmodloader/servers/gamma/Mods/Stale.tmod")
 
+    with subtest("the mod-sync sandbox permits bubblewrap, as steamcmd requires"):
+        # steamcmd itself needs network the VM does not have, so swap only the
+        # command and keep every sandbox setting the module actually applies.
+        assert machine.succeed(
+            "systemctl show tmodloader-mods.service -p RestrictNamespaces --value"
+        ).strip() in ("", "no")
+        machine.succeed("mkdir -p /run/systemd/system/tmodloader-mods.service.d")
+        machine.succeed(
+            "printf '[Service]\\nExecStart=\\nExecStart=%s --dev-bind / / --unshare-user true\\n' "
+            "${pkgs.bubblewrap}/bin/bwrap "
+            "> /run/systemd/system/tmodloader-mods.service.d/probe.conf"
+        )
+        machine.succeed("systemctl daemon-reload")
+        machine.succeed("systemctl restart tmodloader-mods.service")
+        machine.succeed("rm -r /run/systemd/system/tmodloader-mods.service.d")
+        machine.succeed("systemctl daemon-reload")
+
     with subtest("stopping saves the world and exits cleanly"):
         machine.succeed("systemctl stop tmodloader-alpha.service")
         assert machine.succeed(

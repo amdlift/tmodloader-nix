@@ -712,6 +712,11 @@ in
               Group = "tmodloader";
               WorkingDirectory = cfg.dataDir;
               Environment = [ "HOME=${steamHome}" ];
+              # nixpkgs' steamcmd runs inside steam-run, an FHS environment built on
+              # bubblewrap, which must create its own user and mount namespaces.
+              # Leaving the usual RestrictNamespaces=true here fails every download
+              # with "bwrap: No permissions to create a new namespace".
+              RestrictNamespaces = false;
               ReadWritePaths = [ cfg.dataDir ];
               ExecStart = getExe modSyncScript;
             };
