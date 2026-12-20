@@ -7,7 +7,7 @@ with declaratively defined mods.
 
 ```nix
 {
-  inputs.tmodloader-nix.url = "github:you/tmodloader-nix";
+  inputs.tmodloader-nix.url = "github:amdlift/tmodloader-nix";
 
   outputs = { nixpkgs, tmodloader-nix, ... }: {
     nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
